@@ -1,0 +1,12 @@
+---
+
+- hosts: fileserver
+  become: true
+
+  task:
+
+  - name: Install nfs server
+    ansible.builtin.dnf:
+      name: nfs-utils
+      state: present
+

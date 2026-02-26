@@ -1,17 +1,51 @@
 ---
-- hosts: centos
+- hosts: linux
   become: true
 
   tasks:
 
-  - name: Update all installed packages
+  - name: Update all installed packages in CentOS
     ansible.builtin.dnf:
       name: "*"
       state: latest
-    notify: Reboot servers
+    notify: Reboot Servers
+    when: ansible_os_family == "RedHat"
+
+  - name: Update all installed packages in Ubuntu
+    ansible.builtin.apt:
+      name: "*"
+      state: latest
+      update_cache: true
+    notify: Reboot Servers
+    when: ansible_os_family == "Debian"
+
+  - name: Insert rule Permit Root Login Centos
+    ansible.builtin.lineinfile:
+      path: /etc/ssh/sshd_config
+      line: "#PermitRootLogin prohibit-password"
+      insertafter: "PermitRootLogin no"
+    notify: Restart sshd
+    when: ansible_os_family == "RedHat"
+
+  - name: Insert rule Permit Root Login Ubuntu
+    ansible.builtin.lineinfile:
+      path: /etc/ssh/sshd_config
+      line: "#PermitRootLogin prohibit-password"
+      insertafter: "PermitRootLogin no"
+    notify: Restart ssh
+    when: ansible_os_family == "Debian"
+
 
   handlers:
 
   - name: Reboot Servers  
     ansible.builtin.reboot:
+
+  - name: Restart sshd
+    ansible.builtin.service:
+      state: restarted
+
+  - name: Restart ssh
+    ansible.builtin.service:
+      state: restarted 
 
